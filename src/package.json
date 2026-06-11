@@ -1,0 +1,36 @@
+{
+  "name": "polizas",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Jostin Arley Hurtado",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "start": "nodemon src/app.js",
+    "swagger": "node ./swagger.js",
+    "dev": "nodemon app.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:performance": "jest --testPathPattern=performance"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["./tests/setup.js"],
+    "testTimeout": 10000
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "nodemon": "^3.1.14",
+    "pg": "^8.21.0",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.8",
+    "swagger-autogen": "^2.23.7",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

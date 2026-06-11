@@ -1,0 +1,581 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Mi API en Express",
+    "description": "Documentación automatizada de los endpoints de la API",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Soporte Técnico",
+      "email": "soporte@api.com"
+    }
+  },
+  "host": "localhost:3000",
+  "basePath": "/",
+  "schemes": ["http"],
+  "tags": [
+    {
+      "name": "1. Clientes",
+      "description": "📍 Endpoints para gestión de clientes"
+    },
+    {
+      "name": "2. Pólizas",
+      "description": "📍 Endpoints para gestión de pólizas de seguro"
+    },
+    {
+      "name": "3. Acciones de Contacto",
+      "description": "📍 Endpoints para gestión de seguimiento y acciones"
+    }
+  ],
+  "paths": {
+
+    
+    "/api/v1/clients/clientes": {
+      "get": {
+        "tags": ["1. Clientes"],
+        "summary": "📋 Obtener todos los clientes",
+        "description": "Retorna una lista completa de todos los clientes registrados en el sistema",
+        "operationId": "getAllClients",
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Lista de clientes obtenida",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "clients": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "example": "1" },
+                      "name": { "type": "string", "example": "Juan Pérez" },
+                      "phone": { "type": "string", "example": "+123456789" },
+                      "email": { "type": "string", "example": "juan@email.com" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["1. Clientes"],
+        "summary": "➕ Crear un nuevo cliente",
+        "description": "Registra un nuevo cliente en el sistema. Valida que no exista otro con el mismo teléfono",
+        "operationId": "createClient",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "Datos del cliente a crear",
+            "schema": {
+              "type": "object",
+              "required": ["name", "phone", "email"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "example": "María González",
+                  "description": "Nombre completo del cliente"
+                },
+                "phone": {
+                  "type": "string",
+                  "example": "+56912345678",
+                  "description": "Número de teléfono (debe ser único)"
+                },
+                "email": {
+                  "type": "string",
+                  "format": "email",
+                  "example": "maria@email.com",
+                  "description": "Correo electrónico"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "✅ Creado - Cliente registrado exitosamente",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "message": { "type": "string", "example": "Cliente creado correctamente" },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "2" },
+                    "name": { "type": "string", "example": "María González" },
+                    "phone": { "type": "string", "example": "+56912345678" },
+                    "email": { "type": "string", "example": "maria@email.com" }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "⚠️ Conflicto - El cliente ya existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "El cliente ya existe" }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "/api/v1/clients/clientes/{id}": {
+      "get": {
+        "tags": ["1. Clientes"],
+        "summary": "🔍 Obtener un cliente por ID",
+        "description": "Retorna los detalles de un cliente específico usando su ID",
+        "operationId": "getClientById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID único del cliente",
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Cliente encontrado",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "1" },
+                    "name": { "type": "string", "example": "Juan Pérez" },
+                    "phone": { "type": "string", "example": "+123456789" },
+                    "email": { "type": "string", "example": "juan@email.com" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "❌ No encontrado - Cliente no existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "Cliente no encontrado" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/policies/polizas": {
+      "get": {
+        "tags": ["2. Pólizas"],
+        "summary": "📋 Obtener todas las pólizas",
+        "description": "Retorna una lista de todas las pólizas incluyendo la información de sus clientes asociados",
+        "operationId": "getAllPolicies",
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Lista de pólizas obtenida",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "policies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "example": "101" },
+                      "type": { "type": "string", "example": "Auto" },
+                      "insurer": { "type": "string", "example": "Seguros XYZ" },
+                      "expirationDate": { "type": "string", "example": "2025-12-31" },
+                      "status": { "type": "string", "example": "active" },
+                      "calculatedStatus": { "type": "string", "example": "upcoming" },
+                      "client": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "1" },
+                          "name": { "type": "string", "example": "Juan Pérez" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["2. Pólizas"],
+        "summary": "➕ Crear una nueva póliza",
+        "description": "Crea una nueva póliza de seguro asociada a un cliente existente",
+        "operationId": "createPolicy",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "Datos de la póliza",
+            "schema": {
+              "type": "object",
+              "required": ["clientId", "type", "insurer", "expirationDate"],
+              "properties": {
+                "clientId": {
+                  "type": "string",
+                  "example": "1",
+                  "description": "ID del cliente al que pertenece la póliza"
+                },
+                "type": {
+                  "type": "string",
+                  "example": "Vida",
+                  "description": "Tipo de seguro (Auto, Vida, Hogar, Salud)"
+                },
+                "insurer": {
+                  "type": "string",
+                  "example": "Seguros La Previsora",
+                  "description": "Nombre de la aseguradora"
+                },
+                "expirationDate": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2025-06-30",
+                  "description": "Fecha de vencimiento de la póliza"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "✅ Creado - Póliza registrada exitosamente",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "policy": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "102" },
+                    "clientId": { "type": "string", "example": "1" },
+                    "type": { "type": "string", "example": "Vida" },
+                    "insurer": { "type": "string", "example": "Seguros La Previsora" },
+                    "expirationDate": { "type": "string", "example": "2025-06-30" },
+                    "status": { "type": "string", "example": "active" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "❌ No encontrado - El cliente no existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "Cliente no encontrado" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/policies/polizas/{id}": {
+      "get": {
+        "tags": ["2. Pólizas"],
+        "summary": "🔍 Obtener una póliza por ID",
+        "description": "Retorna los detalles completos de una póliza incluyendo su cliente y acciones de contacto asociadas",
+        "operationId": "getPolicyById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la póliza",
+            "example": "101"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Póliza encontrada",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "policy": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "101" },
+                    "type": { "type": "string", "example": "Auto" },
+                    "insurer": { "type": "string", "example": "Seguros XYZ" },
+                    "expirationDate": { "type": "string", "example": "2025-12-31" },
+                    "status": { "type": "string", "example": "active" },
+                    "client": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "example": "1" },
+                        "name": { "type": "string", "example": "Juan Pérez" },
+                        "phone": { "type": "string", "example": "+123456789" },
+                        "email": { "type": "string", "example": "juan@email.com" }
+                      }
+                    },
+                    "contactActions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "1001" },
+                          "note": { "type": "string", "example": "Llamada de seguimiento" },
+                          "createdAt": { "type": "string", "example": "2024-01-15T10:00:00Z" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "❌ No encontrado - Póliza no existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "Póliza no encontrada" }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["2. Pólizas"],
+        "summary": "🔄 Renovar una póliza",
+        "description": "Actualiza la fecha de expiración de una póliza y cambia su estado a 'renewed'",
+        "operationId": "renewPolicy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la póliza a renovar",
+            "example": "101"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "Nueva fecha de expiración",
+            "schema": {
+              "type": "object",
+              "required": ["newExpirationDate"],
+              "properties": {
+                "newExpirationDate": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2026-12-31",
+                  "description": "Nueva fecha de vencimiento"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Póliza renovada",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "message": { "type": "string", "example": "Póliza renovada correctamente" },
+                "updatedPolicy": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "101" },
+                    "expirationDate": { "type": "string", "example": "2026-12-31" },
+                    "status": { "type": "string", "example": "renewed" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "❌ No encontrado - Póliza no existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "Póliza no encontrada" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/policies/dashboard": {
+      "get": {
+        "tags": ["2. Pólizas"],
+        "summary": "📊 Obtener estadísticas del dashboard",
+        "description": "Retorna métricas y estadísticas sobre el estado de todas las pólizas",
+        "operationId": "getDashboardStats",
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Estadísticas calculadas",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "dashboard": {
+                  "type": "object",
+                  "properties": {
+                    "upcoming": {
+                      "type": "integer",
+                      "example": 5,
+                      "description": "Pólizas que vencen en los próximos 30 días"
+                    },
+                    "critical": {
+                      "type": "integer",
+                      "example": 3,
+                      "description": "Pólizas vencidas hace menos de 30 días"
+                    },
+                    "lost": {
+                      "type": "integer",
+                      "example": 2,
+                      "description": "Pólizas vencidas hace más de 30 días"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 25,
+                      "description": "Total de pólizas en el sistema"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+
+
+    "/api/v1/contact-actions/acciones/{policyId}": {
+      "get": {
+        "tags": ["3. Acciones de Contacto"],
+        "summary": "📋 Obtener acciones de una póliza",
+        "description": "Retorna todas las acciones de seguimiento asociadas a una póliza específica, ordenadas por fecha (más recientes primero)",
+        "operationId": "getActionsByPolicy",
+        "parameters": [
+          {
+            "name": "policyId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la póliza",
+            "example": "101"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "✅ Éxito - Acciones obtenidas",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "example": "1001" },
+                      "policyId": { "type": "string", "example": "101" },
+                      "note": { "type": "string", "example": "Llamada de seguimiento realizada" },
+                      "createdAt": { "type": "string", "example": "2024-01-15T10:00:00Z" },
+                      "updatedAt": { "type": "string", "example": "2024-01-15T10:00:00Z" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["3. Acciones de Contacto"],
+        "summary": "➕ Crear una acción de contacto",
+        "description": "Registra una nueva acción de seguimiento (llamada, email, reunión, etc.) asociada a una póliza",
+        "operationId": "createAction",
+        "parameters": [
+          {
+            "name": "policyId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la póliza",
+            "example": "101"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "Datos de la acción",
+            "schema": {
+              "type": "object",
+              "required": ["note"],
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Se envió recordatorio de vencimiento por email",
+                  "description": "Descripción detallada de la acción realizada"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "✅ Creado - Acción registrada",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "action": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "example": "1002" },
+                    "policyId": { "type": "string", "example": "101" },
+                    "note": { "type": "string", "example": "Se envió recordatorio de vencimiento por email" },
+                    "createdAt": { "type": "string", "example": "2024-01-16T14:30:00Z" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "❌ No encontrado - La póliza no existe",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": false },
+                "message": { "type": "string", "example": "Póliza no encontrada" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# Dependencies
+node_modules/
+
+# Angular
+.angular/
+dist/
+out-tsc/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build files
+build/
+tmp/
+temp/
+
+# Cache
+.cache/
+.eslintcache
+
+# TypeScript
+*.tsbuildinfo
+
+# Testing
+coverage/
+.nyc_output/
+
+# Angular cache
+.angular/cache/
+
+# Package lock files (opcional)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Backend uploads (si existen)
+uploads/
+storage/
+
+# Docker
+docker-compose.override.yml
+
+# Misc
+*.bak
+*.tmp
+*.temp
